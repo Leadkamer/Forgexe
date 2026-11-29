@@ -286,7 +286,7 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
       '<h2>Akkoord gegeven</h2>' +
       '<p>Op ' + esc(datumNL(data.akkoord_op)) + ' door ' + esc(data.akkoord_naam) + (data.akkoord_functie ? ' (' + esc(data.akkoord_functie) + ')' : '') + '. Je hebt een bevestiging per e-mail ontvangen.</p>' +
       (data.onboarding_link
-        ? '<p style="margin-top:12px">De volgende stap is de onboarding: daar vul je je gegevens in en teken je de overeenkomsten.</p><a class="btn btn-groen" href="' + esc(data.onboarding_link) + '">Naar de onboarding →</a>'
+        ? '<p style="margin-top:12px">De volgende stap is de onboarding. Daar regelen we de laatste gegevens om te kunnen starten.</p><a class="btn btn-groen" href="' + esc(data.onboarding_link) + '">Naar de onboarding →</a>'
         : '<p style="margin-top:12px">Ik neem snel contact met je op om de start in te plannen.</p>') +
       '</div>';
     $id('akkoord').innerHTML = html;
