@@ -251,7 +251,7 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
       <div class="fout-lijn" id="foutGegevens"></div>
       <div class="nav-rij">
         <button class="btn btn-ghost" type="button" onclick="vorigeStap()">← Terug</button>
-        <button class="btn btn-groen rechts" type="button" onclick="volgendeStap()">Volgende →</button>
+        <button class="btn btn-groen rechts" type="button" id="gegevensVolgende" onclick="volgendeStap()">Volgende →</button>
       </div>
     </section>
 
@@ -366,6 +366,8 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
   var CFG = null;
   var heeftContract = false;
   var STAPPEN = [];
+  /* contract.alleen_gegevens: de klant vult alleen bedrijfsgegevens in; geen overeenkomsten en geen ondertekening (de afspraken staan dan elders, bijvoorbeeld in een online voorstel). */
+  var alleenGegevens = false;
   var stapIndex = 0;
 
   /* ---------- klantwaarden uit het formulier ---------- */
@@ -455,6 +457,18 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     }
     if (!scopeHtml) { scopeHtml = '<li>AI-automatiseringen zoals overeengekomen in de samenwerkingsovereenkomst</li>'; }
 
+    /* Klantspecifieke tekst (optioneel, uit contract.vo): per artikel een eigen tekst, alinea's gescheiden door een nieuwe regel. Zonder contract.vo geldt de standaardtekst. */
+    var vo = (CFG && CFG.contract && CFG.contract.vo) || {};
+    function alineas(tekst, standaard){
+      if (!tekst) { return standaard; }
+      var delen = String(tekst).split('\n');
+      var uit = '';
+      for (var a = 0; a < delen.length; a++) {
+        if (delen[a].trim()) { uit += '<p>' + esc(delen[a].trim()) + '</p>'; }
+      }
+      return uit || standaard;
+    }
+
     return '' +
     '<h3>Verwerkersovereenkomst</h3>' +
     '<p>Deze verwerkersovereenkomst maakt onderdeel uit van de samenwerkingsovereenkomst tussen partijen.</p>' +
@@ -466,8 +480,9 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     '<h4>Artikel 2 · Aard en doel van de verwerking</h4>' +
     '<p>De verwerking vindt uitsluitend plaats voor het leveren van de overeengekomen diensten:</p>' +
     '<ul>' + scopeHtml + '</ul>' +
+    alineas(vo.art2_slot, '') +
     '<h4>Artikel 3 · Soorten persoonsgegevens en betrokkenen</h4>' +
-    '<p>Het gaat om gewone persoonsgegevens zoals namen, zakelijke contactgegevens, order- en communicatiegegevens. Betrokkenen zijn klanten, leveranciers en medewerkers van Opdrachtgever. Bijzondere categorieën persoonsgegevens worden niet bewust verwerkt; Opdrachtgever levert deze niet aan.</p>' +
+    alineas(vo.art3, '<p>Het gaat om gewone persoonsgegevens zoals namen, zakelijke contactgegevens, order- en communicatiegegevens. Betrokkenen zijn klanten, leveranciers en medewerkers van Opdrachtgever. Bijzondere categorieën persoonsgegevens worden niet bewust verwerkt; Opdrachtgever levert deze niet aan.</p>') +
     '<h4>Artikel 4 · Verplichtingen van Forgexe</h4>' +
     '<p>Forgexe verwerkt persoonsgegevens uitsluitend op basis van schriftelijke instructies van Opdrachtgever, behandelt alle gegevens vertrouwelijk en zorgt ervoor dat personen die toegang hebben tot de gegevens aan geheimhouding zijn gebonden.</p>' +
     '<h4>Artikel 5 · Beveiliging</h4>' +
@@ -475,7 +490,7 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     '<h4>Artikel 6 · Subverwerkers</h4>' +
     '<p>Opdrachtgever geeft algemene toestemming voor het inschakelen van de subverwerkers in Bijlage 1. Forgexe informeert Opdrachtgever vooraf over wijzigingen, waarna Opdrachtgever bezwaar kan maken. Forgexe legt aan subverwerkers dezelfde verplichtingen op als in deze overeenkomst.</p>' +
     '<h4>Artikel 7 · Doorgifte buiten de EER</h4>' +
-    '<p>Voor zover subverwerkers gegevens buiten de Europese Economische Ruimte verwerken (zoals Amerikaanse AI-aanbieders), gebeurt dit uitsluitend met passende waarborgen zoals het EU-VS Data Privacy Framework of standaardcontractbepalingen.</p>' +
+    alineas(vo.art7, '<p>Voor zover subverwerkers gegevens buiten de Europese Economische Ruimte verwerken (zoals Amerikaanse AI-aanbieders), gebeurt dit uitsluitend met passende waarborgen zoals het EU-VS Data Privacy Framework of standaardcontractbepalingen.</p>') +
     '<h4>Artikel 8 · Datalekken</h4>' +
     '<p>Forgexe informeert Opdrachtgever zonder onredelijke vertraging, en uiterlijk binnen 48 uur na ontdekking, over een inbreuk in verband met persoonsgegevens, en levert de informatie die Opdrachtgever nodig heeft voor een eventuele melding aan de Autoriteit Persoonsgegevens.</p>' +
     '<h4>Artikel 9 · Rechten van betrokkenen</h4>' +
@@ -485,7 +500,7 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     '<h4>Artikel 11 · Einde van de overeenkomst</h4>' +
     '<p>Na beëindiging van de samenwerking verwijdert Forgexe de persoonsgegevens binnen 30 dagen, of draagt deze op verzoek eerst over aan Opdrachtgever, tenzij een wettelijke bewaarplicht geldt.</p>' +
     '<h4>Artikel 12 · Slotbepalingen</h4>' +
-    '<p>Op deze overeenkomst is Nederlands recht van toepassing. Bij strijdigheid tussen deze verwerkersovereenkomst en de samenwerkingsovereenkomst gaat deze verwerkersovereenkomst voor wat betreft de verwerking van persoonsgegevens.</p>' +
+    alineas(vo.art12, '<p>Op deze overeenkomst is Nederlands recht van toepassing. Bij strijdigheid tussen deze verwerkersovereenkomst en de samenwerkingsovereenkomst gaat deze verwerkersovereenkomst voor wat betreft de verwerking van persoonsgegevens.</p>') +
     '<h4>Bijlage 1 · Subverwerkers</h4>' +
     '<ul>' + subverwerkers + '</ul>' +
     '<p id="voOndertekening"></p>';
@@ -557,6 +572,7 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
 
   window.volgendeStap = function(){
     if (STAPPEN[stapIndex] === 'gegevens' && !valideerGegevens()) { return; }
+    if (alleenGegevens && STAPPEN[stapIndex] === 'gegevens') { verstuurGegevens(); return; }
     if (stapIndex < STAPPEN.length - 1) {
       stapIndex++;
       if (STAPPEN[stapIndex] === 'samenwerking' || STAPPEN[stapIndex] === 'verwerker' || STAPPEN[stapIndex] === 'tekenen') { renderDocs(); }
@@ -590,6 +606,12 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     $id('laden').style.display = 'none';
     $id('klaar').style.display = 'block';
     heeftContract = !!(CFG.contract && CFG.contract.maandbedrag);
+    if (CFG.contract && CFG.contract.alleen_gegevens) {
+      $id('printBtn').style.display = 'none';
+      $id('klaarTekst').textContent = 'Je gegevens zijn ontvangen' + (CFG.akkoord_op ? ' op ' + datumNL(CFG.akkoord_op) : '') + '. Wil je iets wijzigen? Mail ' + FORGEXE.email + '.';
+      $id('klaarNodig').innerHTML = nodigHtml();
+      return;
+    }
     var g = CFG.gegevens || {};
     $id('f_bedrijfsnaam').value = g.bedrijfsnaam || CFG.bedrijf || '';
     $id('f_kvk').value = g.kvk || '';
@@ -688,6 +710,12 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
       $id('c_gegevens').nextElementSibling.textContent = 'De bedrijfsgegevens in de overeenkomsten zijn juist en ik ben bevoegd om namens dit bedrijf te tekenen.';
     }
     if (!heeftContract) { $id('rij_sw').style.display = 'none'; }
+    alleenGegevens = !!(CFG.contract && CFG.contract.alleen_gegevens);
+    if (alleenGegevens) {
+      STAPPEN = ['welkom','gegevens'];
+      $id('gegevensVolgende').textContent = 'Versturen ✓';
+      document.querySelector('[data-stap="gegevens"] .lead').textContent = 'Deze gegevens gebruiken we voor de administratie en de facturatie.';
+    }
     $id('welkomKop').textContent = 'Welkom aan boord, ' + CFG.bedrijf + '!';
     $id('pakketLijn').textContent = CFG.pakket || 'Forgexe-pakket';
     var lijst = $id('scopeLijst');
@@ -698,10 +726,13 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     }
     lijst.innerHTML = html;
     renderOverzicht();
+    if (alleenGegevens) {
+      $id('stappenLead').textContent = 'Fijn dat we gaan samenwerken. Om te kunnen starten hebben we alleen nog je bedrijfsgegevens nodig, voor de administratie en de facturatie. Dat kost je twee minuten.';
+    }
     var vg = CFG.gegevens || {};
     var voorinvul = { f_bedrijfsnaam: vg.bedrijfsnaam || CFG.bedrijf, f_kvk: vg.kvk, f_adres: vg.adres, f_postcode: vg.postcode_plaats, f_contact: vg.contactpersoon || CFG.contactpersoon, f_email: vg.email, f_telefoon: vg.telefoon, f_factuur: vg.factuur_email, f_btw: vg.btw, f_tech: vg.technisch_contact };
     Object.keys(voorinvul).forEach(function(id){ $id(id).value = voorinvul[id] || ''; });
-    if (vg.kvk || vg.adres) {
+    if ((vg.kvk || vg.adres) && !alleenGegevens) {
       document.querySelector('[data-stap="gegevens"] .lead').textContent = 'Deze gegevens hebben we alvast ingevuld. Kloppen ze? Pas aan wat niet goed is en vul aan wat ontbreekt. Ze worden automatisch in de overeenkomsten verwerkt.';
     }
     stapIndex = 0;
@@ -724,6 +755,55 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
   }
 
   /* ---------- versturen ---------- */
+  function leesGegevens(){
+    return {
+      bedrijfsnaam: $id('f_bedrijfsnaam').value.trim(),
+      kvk: $id('f_kvk').value.trim(),
+      adres: $id('f_adres').value.trim(),
+      postcode_plaats: $id('f_postcode').value.trim(),
+      contactpersoon: $id('f_contact').value.trim(),
+      email: $id('f_email').value.trim(),
+      telefoon: $id('f_telefoon').value.trim(),
+      factuur_email: $id('f_factuur').value.trim(),
+      btw: $id('f_btw').value.trim(),
+      technisch_contact: $id('f_tech').value.trim(),
+      opmerkingen: $id('f_opm').value.trim()
+    };
+  }
+
+  /* Gegevens-modus (contract.alleen_gegevens): alleen de bedrijfsgegevens insturen, zonder akkoordverklaringen. */
+  function verstuurGegevens(){
+    var fout = $id('foutGegevens');
+    var knop = $id('gegevensVolgende');
+    fout.style.display = 'none';
+    knop.disabled = true;
+    knop.textContent = 'Versturen…';
+    function mislukt(tekst){
+      knop.disabled = false;
+      knop.textContent = 'Versturen ✓';
+      fout.textContent = tekst;
+      fout.style.display = 'block';
+    }
+    fetch(SUBMIT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, gegevens: leesGegevens() })
+    }).then(function(r){ return r.json(); }).then(function(data){
+      if (data && data.ok) {
+        $id('flow').style.display = 'none';
+        $id('klaar').style.display = 'block';
+        $id('printBtn').style.display = 'none';
+        $id('klaarNodig').innerHTML = nodigHtml();
+        $id('klaarTekst').textContent = 'Je gegevens zijn ontvangen. Je krijgt per e-mail een bevestiging. We nemen snel contact op om de start te plannen.';
+        window.scrollTo(0, 0);
+      } else {
+        mislukt((data && data.fout) ? data.fout : 'Er ging iets mis bij het versturen. Probeer het opnieuw.');
+      }
+    }).catch(function(){
+      mislukt('Geen verbinding. Controleer je internet en probeer het opnieuw.');
+    });
+  }
+
   window.verstuur = function(){
     var fout = $id('foutLijn');
     fout.style.display = 'none';
@@ -748,19 +828,7 @@ footer .wrap{padding-bottom:0;display:flex;justify-content:space-between;gap:12p
     knop.textContent = 'Versturen…';
     var payload = {
       token: token,
-      gegevens: {
-        bedrijfsnaam: $id('f_bedrijfsnaam').value.trim(),
-        kvk: $id('f_kvk').value.trim(),
-        adres: $id('f_adres').value.trim(),
-        postcode_plaats: $id('f_postcode').value.trim(),
-        contactpersoon: $id('f_contact').value.trim(),
-        email: $id('f_email').value.trim(),
-        telefoon: $id('f_telefoon').value.trim(),
-        factuur_email: $id('f_factuur').value.trim(),
-        btw: $id('f_btw').value.trim(),
-        technisch_contact: $id('f_tech').value.trim(),
-        opmerkingen: $id('f_opm').value.trim()
-      },
+      gegevens: leesGegevens(),
       akkoord: {
         naam: $id('f_teken_naam').value.trim(),
         functie: $id('f_teken_functie').value.trim(),
